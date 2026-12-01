@@ -1,0 +1,30 @@
+Share of the best throughput (%); * = optimal (within 5% of the best). WAN/H: near-site latency (ms).
+condition   PTO-RR  PER-RR  PER-EL  THR-RR  THR-EL  PTO-AW  best tx/s  ties (unrounded shares)
+LAN/H         100*    100*    100*    100*    100*      --      8,132  PTO-RR 100.0, PER-RR 99.7, THR-RR 99.7, PER-EL 99.7, THR-EL 99.7
+LAN/PD           6      76      76    100*    100*      --      7,750  THR-RR 100.0, THR-EL 99.8
+LAN/ND          21    100*     98*      21      11      --      3,665  PER-RR 100.0, PER-EL 97.7
+LAN/NDC          8      75    100*       6       5      --      3,464  PER-EL 100.0
+LAN/TA           9       9      40      75    100*      --      5,478  THR-EL 100.0
+WAN/H         53.4    19.3    20.0    19.4    18.2    5.8*      8,133  PTO-RR 100.0, PTO-AW 100.0, THR-RR 99.3, PER-RR 99.3, THR-EL 99.0, PER-EL 98.9
+WAN/ND          15    100*     98*      14      14      14      3,556  PER-RR 100.0, PER-EL 97.7
+WAN/NDC          7      76    100*       7       6      13      3,148  PER-EL 100.0
+
+widest tie: 2.3% below the best; closest non-tie: 23.8% below. Any alpha in [2.3%, 23.8%] gives the same optimal sets.
+
+% LaTeX rows (paste between the group headers of the table* body)
+    \textbf{\cond{LAN}{H}} & no fault
+      & \opt{100} & \opt{100} & \opt{100} & \opt{100} & \opt{100} & -- & 8{,}132 & -- \\
+    \textbf{\cond{LAN}{PD}} & $\{1,2\}$ one proposal per 100\,ms
+      & \nopt{6} & \nopt{76} & \nopt{76} & \opt{100} & \opt{100} & -- & 7{,}750 & trigger \\
+    \textbf{\cond{LAN}{ND}} & $+170$\,ms on every message
+      & \nopt{21} & \opt{100} & \opt{98} & \nopt{21} & \nopt{11} & -- & 3{,}665 & trigger \\
+    \textbf{\cond{LAN}{NDC}} & $+170$\,ms, $\{3,5\}$ crashed
+      & \nopt{8} & \nopt{75} & \opt{100} & \nopt{6} & \nopt{5} & -- & 3{,}464 & both \\
+    \textbf{\cond{LAN}{TA}} & adversary throttles $f$ leaders
+      & \nopt{9} & \nopt{9} & \nopt{40} & \nopt{75} & \opt{100} & -- & 5{,}478 & both \\
+    \textbf{\cond{WAN}{H}}$^\dagger$ & no fault (near-site latency, ms)
+      & \nopt{53.4} & \nopt{19.3} & \nopt{20.0} & \nopt{19.4} & \nopt{18.2} & \opt{5.8} & 8{,}133 & both \\
+    \textbf{\cond{WAN}{ND}} & $+170$\,ms on every message
+      & \nopt{15} & \opt{100} & \opt{98} & \nopt{14} & \nopt{14} & \nopt{14} & 3{,}556 & trigger \\
+    \textbf{\cond{WAN}{NDC}} & $+170$\,ms, $\{3,5\}$ crashed
+      & \nopt{7} & \nopt{76} & \opt{100} & \nopt{7} & \nopt{6} & \nopt{13} & 3{,}148 & both \\

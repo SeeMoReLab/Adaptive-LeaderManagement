@@ -1,0 +1,6 @@
+Run                      Executed       vs clean
+Median, random lies      3.52 x 10^8   +0.1%
+Median, no lies          3.52 x 10^8   +0.0%
+Median, targeted lies    3.50 x 10^8   -0.4%
+Mean, random lies        3.09 x 10^8   -12.3%
+Mean, targeted lies      1.00 x 10^8   -71.5%

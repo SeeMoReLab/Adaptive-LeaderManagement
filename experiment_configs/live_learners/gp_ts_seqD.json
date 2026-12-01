@@ -1,0 +1,190 @@
+{
+  "node_num": 7,
+  "nodes_dead": {
+    "1": false,
+    "2": false,
+    "3": true,
+    "4": false,
+    "5": true,
+    "6": false,
+    "7": false
+  },
+  "nodes_in_dark": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": false,
+    "7": false
+  },
+  "client_num": 1,
+  "inject_speed": 200,
+  "period": 60000,
+  "number_of_periods": 12000,
+  "max_tx_num": 1000000,
+  "client_msg_padding_bytes": 0,
+  "accounts": 100000,
+  "account_access": "uniform",
+  "account_schema": "checking_savings",
+  "complete_suite": false,
+  "client_retry": false,
+  "client_retry_mode": "backoff",
+  "client_retry_interval_ms": 50,
+  "client_retry_max_ms": 2000,
+  "max_batch_size": 50,
+  "max_block_size": 1,
+  "max_inflight_seq": 40,
+  "pending_queue_capacity": 2000,
+  "consensus_chan_size": 5000,
+  "parallel_workers": true,
+  "gc": true,
+  "carry_state": false,
+  "retry_sleep": 200,
+  "view_change_fetch_delay_ms": 20,
+  "checkpoint_fetch": {
+    "enabled": true,
+    "delay_ms": 200
+  },
+  "data_plane": {
+    "mode": "all_to_all"
+  },
+  "default_action": "FixedRoundRobin",
+  "timer": {
+    "periodic_trigger_timeout_ms": 10000,
+    "fixed_trigger_timeout_ms": 150,
+    "fixed_new_view_timeout_ms": 150,
+    "fixed_timers_shared": true,
+    "epoch_timer_ms": 75000,
+    "epoch_grid": false,
+    "fixed_backoff": {
+      "enabled": true,
+      "step_ms": 50,
+      "cap_ms": 10000
+    },
+    "coord_timeout_ms": 5000
+  },
+  "performance": {
+    "enabled": true,
+    "view_strategy": "max",
+    "window_delay_slots": 3,
+    "interval_slots": 250,
+    "grace_ms": 1000,
+    "bar_factor": 0.91,
+    "default_max_throughput": 160
+  },
+  "peak_tps_test": false,
+  "election": {
+    "mode": "rv_rank",
+    "single_candidate": true,
+    "min_vdf_delay": 100,
+    "max_vdf_delay": 20000,
+    "window_ms": 350,
+    "window_step_ms": 50,
+    "window_cap_ms": 10000,
+    "beacon": "pbft-testbed-beacon"
+  },
+  "latency_probe": false,
+  "aware_probe_interval_ms": 500,
+  "aware_probe_timeout_ms": 2000,
+  "aware_rtt_window_s": 10,
+  "aware_grace_ms": 500,
+  "aware_staleness_epochs": 3,
+  "aware_alpha": 0.1,
+  "aware_epsilon_ms": 1.0,
+  "aware_candidates": "threshold_or_all",
+  "epoch_mode": true,
+  "learning_agent_model": "gp_n7",
+  "learning_agent_actions": [
+    "PeriodicRoundRobin",
+    "PeriodicElection",
+    "PerformanceRoundRobin",
+    "PerformanceElection",
+    "FixedRoundRobin"
+  ],
+  "learning_agent_sampling": "resample",
+  "latency_sample_every": 0,
+  "oracle_mode": false,
+  "oracle_actions": [
+    "FixedRoundRobin",
+    "PeriodicRoundRobin",
+    "PeriodicElection",
+    "PerformanceRoundRobin",
+    "PerformanceElection"
+  ],
+  "oracle_random": false,
+  "oracle_seed": 42,
+  "oracle_decision_delay_ms": 100,
+  "poisoning": {
+    "strategy": "none",
+    "aggregation": "median",
+    "liars": {
+      "1": true,
+      "4": true
+    },
+    "seed": 7,
+    "random_factor": 5.0,
+    "targeted_high_rate": 41667,
+    "promote": {
+      "ProposalDelay": [
+        "FixedRoundRobin"
+      ],
+      "NetworkDelay": [
+        "FixedRoundRobin",
+        "PerformanceRoundRobin",
+        "PerformanceElection"
+      ],
+      "NetworkDelayFCrash": [
+        "FixedRoundRobin",
+        "PerformanceRoundRobin",
+        "PerformanceElection"
+      ],
+      "Throttle": [
+        "FixedRoundRobin"
+      ]
+    }
+  },
+  "scenario_mode": true,
+  "scenarios": [
+    "NetworkDelayFCrash",
+    "ProposalDelay",
+    "NetworkDelay",
+    "Throttle",
+    "Healthy",
+    "NetworkDelayFCrash",
+    "ProposalDelay",
+    "NetworkDelay",
+    "Throttle"
+  ],
+  "scenario_generations": 100,
+  "scenario_network_delay_ms": 170,
+  "proposal_delay_nodes": {
+    "1": true,
+    "2": true,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": false,
+    "7": false
+  },
+  "proposal_delay_interval_ms": 100,
+  "proposal_delay_late_ticket_ms": 0,
+  "proposal_min_interval_ms": 100,
+  "proposal_gate_at_start": false,
+  "throttle": {
+    "enabled": false,
+    "strategy": "roundrobin",
+    "slots": 2,
+    "prep_ms": 3000,
+    "tenure_ms": 10000
+  },
+  "netem_delay": false,
+  "far_node_netem": false,
+  "far_node_id": 0,
+  "far_node_delay_ms": 0,
+  "logging": true,
+  "log_shares": true,
+  "node_latency_logger": true,
+  "progress_stats": true,
+  "pilot_exec_trace": false
+}

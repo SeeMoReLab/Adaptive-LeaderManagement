@@ -1,0 +1,20 @@
+{
+  "H_PER-EL": 3600,
+  "H_PER-RR": 2100,
+  "H_PTO-AW": 2100,
+  "H_PTO-RR": 2100,
+  "H_THR-EL": 3600,
+  "H_THR-RR": 2100,
+  "NDC_PER-EL": 3600,
+  "NDC_PER-RR": 2100,
+  "NDC_PTO-AW": 2100,
+  "NDC_PTO-RR": 2100,
+  "NDC_THR-EL": 3600,
+  "NDC_THR-RR": 2100,
+  "ND_PER-EL": 3600,
+  "ND_PER-RR": 2100,
+  "ND_PTO-AW": 2100,
+  "ND_PTO-RR": 2100,
+  "ND_THR-EL": 3600,
+  "ND_THR-RR": 2100
+}

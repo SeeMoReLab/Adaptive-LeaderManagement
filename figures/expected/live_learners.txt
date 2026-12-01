@@ -1,0 +1,7 @@
+model            seq A     seq D
+forest_ts         6.8%     20.6%
+gp_eps            8.9%      9.9%
+gp_ts             4.0%      5.1%
+lints            16.0%     11.5%
+linucb           16.2%     20.7%
+ppo              32.0%     28.3%

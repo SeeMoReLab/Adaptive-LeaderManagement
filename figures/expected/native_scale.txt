@@ -1,0 +1,12 @@
+== n = 10: 10 runs
+Committed tx/s ± sd over 60 s bins, 150 s to the end of each run (share of the scenario's best; * = within 5% of the best)
+                       PTO-RR                 PER-RR                 PER-EL                 THR-RR                 THR-EL
+PD        497 ±0     (  6%)    5,837 ±1,419 ( 76%)    5,467 ±1,458 ( 71%)    7,721 ±178   (100%) *  7,694 ±322   (100%) *
+NDC       228 ±11    (  7%)    2,552 ±328   ( 74%)    3,450 ±46    (100%) *    225 ±13    (  6%)      138 ±25    (  4%)  
+
+== n = 13: 10 runs
+Committed tx/s ± sd over 60 s bins, 150 s to the end of each run (share of the scenario's best; * = within 5% of the best)
+                       PTO-RR                 PER-RR                 PER-EL                 THR-RR                 THR-EL
+PD        497 ±0     (  6%)    5,744 ±2,022 ( 74%)    5,730 ±1,275 ( 74%)    7,723 ±306   (100%) *  7,702 ±271   (100%) *
+NDC       238 ±8     (  7%)    2,512 ±340   ( 73%)    3,443 ±46    (100%) *    243 ±11    (  7%)      141 ±28    (  4%)  
+

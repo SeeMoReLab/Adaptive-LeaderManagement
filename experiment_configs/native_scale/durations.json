@@ -1,0 +1,22 @@
+{
+  "NDC_PER-EL_n10": 3600,
+  "NDC_PER-EL_n13": 3600,
+  "NDC_PER-RR_n10": 2100,
+  "NDC_PER-RR_n13": 2100,
+  "NDC_PTO-RR_n10": 2100,
+  "NDC_PTO-RR_n13": 2100,
+  "NDC_THR-EL_n10": 3600,
+  "NDC_THR-EL_n13": 3600,
+  "NDC_THR-RR_n10": 2100,
+  "NDC_THR-RR_n13": 2100,
+  "PD_PER-EL_n10": 3600,
+  "PD_PER-EL_n13": 3600,
+  "PD_PER-RR_n10": 2100,
+  "PD_PER-RR_n13": 2100,
+  "PD_PTO-RR_n10": 2100,
+  "PD_PTO-RR_n13": 2100,
+  "PD_THR-EL_n10": 3600,
+  "PD_THR-EL_n13": 3600,
+  "PD_THR-RR_n10": 2100,
+  "PD_THR-RR_n13": 2100
+}

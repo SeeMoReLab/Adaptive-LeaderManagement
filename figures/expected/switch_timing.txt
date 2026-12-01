@@ -1,0 +1,23 @@
+{
+  "n7": {
+    "report": 2.9,
+    "agent": 6.6,
+    "newview": 18.0,
+    "total": 27.7,
+    "samples": 1400
+  },
+  "n10": {
+    "report": 4.0,
+    "agent": 6.7,
+    "newview": 21.1,
+    "total": 31.9,
+    "samples": 2000
+  },
+  "n13": {
+    "report": 5.9,
+    "agent": 7.1,
+    "newview": 25.3,
+    "total": 39.6,
+    "samples": 2600
+  }
+}

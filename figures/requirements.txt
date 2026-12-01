@@ -1,0 +1,14 @@
+# The exact versions the paper's tables, figures and simulated ablation were made with, on Python
+# 3.10.12. Pinned exactly: the ablation (figures/pilot_agentsim.sh) is deterministic only with these,
+# since other numpy/scipy/scikit-learn versions can change the forests' and GPs' floating point and
+# so a decision; the figures only need numpy and matplotlib.
+numpy==2.2.6
+matplotlib==3.10.9
+scipy==1.15.3
+scikit-learn==1.7.2
+joblib==1.6.0
+threadpoolctl==3.8.0
+# imported by the learning agent's code the simulator reuses (learningagent/server.py)
+grpcio==1.85.4
+protobuf==7.36.2
+strenum==0.5.0; python_version < "3.11"

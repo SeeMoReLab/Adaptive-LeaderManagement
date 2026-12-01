@@ -1,0 +1,91 @@
+
+.DS_Store
+.DS_Store?
+._*
+
+
+# Python virtual environment
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+
+# Build artifacts
+pbft_main
+crypto_main
+*.o
+*.exe
+
+# Data and results (if they're generated/temporary)
+*.csv
+*.png
+result/
+
+results/
+data_baselines/
+data_baselines_new/
+long_run.out
+cluster_run.out
+run_experiments.out
+run_sweep.out
+.run_experiments.pid
+
+# Run archives and downloaded toolchains
+*.tar.gz
+
+
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Log files
+*.log
+logs/
+
+#  go cache
+.gocache/
+
+# # md files
+# *.md
+
+
+# json
+results/*.json
+logs/*.json
+
+
+
+# pem
+keys/*.pem
+
+go1.26.3.linux-amd64.tar.gz.1
+
+
+# per-run tmux sockets (scripts/run_isolated.sh)
+.tmux/
+
+latency_sim/references
+# Cluster run state and setup outputs (scripts/cluster/)
+.cluster/
+
+
+# Paper drafts 
+paper/
+
+# paper_results/: only its READMEs are tracked. The run data is taj-results.tar.gz on the release
+# (README.md, section 3), and everything figures/reproduce_all.sh writes there is rebuilt.
+paper_results/**
+!paper_results/**/
+!paper_results/**/*.md
+# What section 3 of README.md creates: the downloaded archive and the venv.
+taj-results.tar.gz
+.venv/
+# figures/reproduce_all.sh --out reproduced, for keeping the outputs apart from the data.
+reproduced/
+
+# run.sh mini writes one config per run here; the run saves its copy in results/<name>/config.json.
+experiment_configs/mini/mini_*.json

@@ -1,0 +1,465 @@
+syntax = "proto3";
+
+package pbft.transport.v1;
+
+option go_package = "github.com/michael112233/pbft/transportpb;transportpb";
+
+import "google/protobuf/timestamp.proto";
+
+message ViewID {
+  uint64 generation = 1;
+  uint64 counter = 2;
+}
+
+enum TriggerMode {
+  TRIGGER_MODE_PERIODIC = 0;
+  TRIGGER_MODE_PERFORMANCE = 1;
+  TRIGGER_MODE_FIXED = 2;
+  TRIGGER_MODE_NULL = 3;
+}
+
+enum Policy {
+  POLICY_ROUND_ROBIN = 0;
+  POLICY_ELECTION = 1;
+  POLICY_AWARE = 2;
+}
+
+message Action {
+  TriggerMode trigger_mode = 1;
+  Policy policy = 2;
+}
+
+message Transaction {
+  string sender = 1;
+  string receiver = 2;
+  string amount = 3;
+}
+
+message ClientMsg {
+  int64 id = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  Transaction txn = 3;
+  string client_name = 4;
+  string padding = 5;
+}
+
+message ClientMsgReply {
+  int64 id = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  Transaction txn = 3;
+  string client_name = 4;
+}
+
+message ClientMsgSignature {
+  ClientMsg data = 1;
+  bytes signature = 2;
+}
+
+message RequestMessage {
+  repeated ClientMsgSignature txs = 1;
+  string msg_type = 2;
+}
+
+message EventMsg {
+  string event_type = 1;
+}
+
+// ClientBatchDigestPayload is the canonical protobuf representation hashed for
+// a batch. Client signatures are deliberately excluded and verified
+// separately.
+message ClientBatchDigestPayload {
+  repeated ClientMsg client_msgs = 1;
+}
+
+message VCRunningStatus {
+  repeated ClientMsgSignature txs = 1;
+  bool vc_running = 2;
+}
+
+message PreprepareMsg {
+  ViewID view = 1;
+  int64 seq_num = 2;
+  repeated ClientMsgSignature client_msg = 3;
+  reserved 4;
+  bytes digest_client_msg = 5;
+  repeated bytes digest_individual_client_msgs = 6;
+  // Latency reward (latency_sample_every): commit certificates of earlier sampled
+  // slots, piggybacked by the leader. Not covered by the PrePrepare signature; each
+  // vote carries its own.
+  repeated VoteCert commit_certs = 7;
+}
+
+message PreprepareSignPayload {
+  ViewID view = 1;
+  int64 seq_num = 2;
+  bytes digest_client_msg = 3;
+  reserved 4;
+}
+
+// VotePhase is part of a Prepare's and a Commit's signed bytes. Without it the two
+// encode identically, so a node's Prepare signature would also verify as its Commit.
+enum VotePhase {
+  VOTE_PHASE_UNSPECIFIED = 0;
+  VOTE_PHASE_PREPARE = 1;
+  VOTE_PHASE_COMMIT = 2;
+}
+
+message PrepareMsg {
+  ViewID view = 1;
+  int64 seq_num = 2;
+  bytes digest = 3;
+  int32 from = 4;
+  reserved 5;
+  VotePhase phase = 6; // always VOTE_PHASE_PREPARE
+}
+
+message CommitMsg {
+  ViewID view = 1;
+  int64 seq_num = 2;
+  bytes digest = 3;
+  int32 from = 4;
+  reserved 5;
+  VotePhase phase = 6; // always VOTE_PHASE_COMMIT
+}
+
+message PreprepareMsgMini {
+  ViewID view = 1;
+  int64 seq_num = 2;
+  bytes digest_client_msg = 3;
+  repeated bytes digest_individual_client_msgs = 4;
+}
+
+message PreprepareMsgSig {
+  PreprepareMsgMini preprepare_msg_mini = 1;
+  bytes signature = 2;
+  repeated ClientMsgSignature actual_msg = 3;
+}
+
+message PrepareMsgSig {
+  PrepareMsg prepare_msg = 1;
+  bytes signature = 2;
+}
+
+message ReplyMessage {
+  string to = 1;
+  string from = 2;
+  ClientMsg client_msg = 3;
+  bool success = 4;
+  string error = 5;
+  int64 executed_seq_num = 6;
+}
+
+message CommitTps {
+  string to = 1;
+  string from = 2;
+  ClientMsgReply client_msg = 3;
+}
+
+message LeaderIdUpdate {
+  string to = 1;
+  string from = 2;
+  int32 new_leader_id = 3;
+  ViewID view = 4;
+  // The action of view's generation, so the client's throttle manager can follow
+  // the leader policy (RoundRobin or Election) generation by generation.
+  Action action = 5;
+}
+
+message CloseMessage {
+  int64 timestamp = 1;
+  string from = 2;
+  string to = 3;
+}
+
+message CheckpointMsg {
+  int64 seq_num = 1;
+  bytes digest = 2;
+  int32 from = 3;
+}
+
+message CheckpointMsgSig {
+  CheckpointMsg checkpoint_msg = 1;
+  bytes signature = 2;
+}
+
+// A prepare inside a prepared certificate. Its view, seq_num and digest are the
+// enclosing pre-prepare's, so only the sender and signature are sent.
+message CertPrepare {
+  int32 from = 1;
+  bytes signature = 2;
+}
+
+message PreparedCert {
+  PreprepareMsgSig preprepare_msg = 1;
+  reserved 2; // was map<int32, PrepareMsgSig> prepare_log
+  repeated CertPrepare prepares = 3; // ascending by from
+}
+
+// VoteCert is the linear data plane's certificate (config/dataplane.go): the Prepares
+// or Commits the leader counted for one slot, relayed with their own signatures. Each
+// vote is rebuilt from (view, seq_num, digest) plus its from, as in PreparedCert. It
+// is self-certifying, so its envelope carries no signature.
+message VoteCert {
+  ViewID view = 1;
+  int64 seq_num = 2;
+  bytes digest = 3;
+  repeated CertPrepare votes = 4; // ascending by from
+}
+
+message ViewChangeMsg {
+  ViewID view_number = 1;
+  int64 checkpoint_seq_number = 2;
+  int32 from = 3;
+  map<int64, PreparedCert> prepared_certs = 4;
+  Action action = 5;
+
+  bytes checkpoint_digest = 9;
+  // The 2f+1 CHECKPOINT votes for (checkpoint_seq_number, checkpoint_digest). The
+  // state is not carried: a node that adopts the checkpoint fetches it.
+  repeated CheckpointMsgSig checkpoint_proof = 10;
+  // 11 was checkpoint_balances, the sender's whole state.
+  reserved 11;
+  // 12 was aware_rows, 13 prev_epoch_data: a lagging node took the Aware rows and the
+  // learning data from one sender.
+  reserved 12, 13;
+  // 14 was prev_cert, the sender's committed pair for the previous generation, which
+  // a node behind adopted to catch up. A node now enters a generation only on its own
+  // commit and decision, and every node broadcasts its pair at commit.
+  reserved 14;
+}
+
+message ViewChangeMsgSig {
+  ViewChangeMsg view_change_msg = 1;
+  bytes signature = 2;
+}
+
+// Names one ViewChange of a NewView's 2f+1 set. Replicas resolve it against the
+// ViewChanges they verified on receipt and fetch the ones they lack from the new
+// primary (ViewChangeFetchMsg).
+message ViewChangeRef {
+  int32 from = 1;
+  bytes digest = 2; // sha256 of the ViewChange's signed bytes
+}
+
+message NewViewMsg {
+  repeated PreprepareMsgSig preprepare_log = 1;
+  reserved 2; // was repeated ViewChangeMsgSig view_change_log
+  ViewID new_view_number = 3;
+  int32 from = 4;
+  double throughput = 5;
+  Action action = 6;
+  reserved 7; // was repeated AwareRow aware_rows
+  repeated ViewChangeRef view_change_refs = 8;
+  // election.mode rv_rank: the 2f+1 signed grants naming the sender as this view's
+  // candidate. Replicas install the NewView only if they check. Empty otherwise.
+  repeated GrantVoteMsgSig election_cert = 9;
+}
+
+// Asks the primary of view_number to forward the ViewChanges from the wanted
+// senders that its NewView referenced.
+message ViewChangeFetchMsg {
+  ViewID view_number = 1;
+  int32 from = 2;
+  repeated int32 wanted = 3;
+}
+
+// Asks a node that voted for checkpoint (seq_num, digest) for that checkpoint's
+// state. Sent by a node holding a certificate for it that has stopped executing.
+message CheckpointFetchMsg {
+  int64 seq_num = 1;
+  bytes digest = 2;
+  int32 from = 3;
+}
+
+// A checkpoint's state, in answer to a CheckpointFetchMsg: the requested
+// checkpoint, or the sender's newer stable one. The requester installs it only for
+// a (seq_num, digest) it holds 2f+1 votes for, and only if state hashes to digest.
+message CheckpointStateMsg {
+  int64 seq_num = 1;
+  bytes digest = 2;
+  int32 from = 3;
+  // 4 was balances, a map of account name to decimal balance.
+  reserved 4;
+  // The snapshot (execution.AccountStateMachine.Snapshot).
+  bytes state = 5;
+}
+
+message NewViewMsgSig {
+  NewViewMsg new_view_msg = 1;
+  bytes signature = 2;
+}
+
+message RequestVoteMsg {
+  int32 from = 1;
+  ViewID view_number = 2;
+  bytes seed = 3;
+  uint64 delay_steps = 4;
+  bytes y = 5;
+  bytes vdf_proof = 6;
+  bytes vrf_proof = 7;
+}
+
+message RequestVoteMsgSig {
+  RequestVoteMsg request_vote_msg = 1;
+  bytes signature = 2;
+}
+
+message GrantVoteMsg {
+  int32 from = 1;
+  ViewID view_number = 2;
+  // The node the vote is for. Signed with the vote, so a grant cannot be replayed
+  // for another candidate.
+  int32 candidate = 3;
+}
+
+message GrantVoteMsgSig {
+  GrantVoteMsg grant_vote_msg = 1;
+  bytes signature = 2;
+}
+
+
+// What one node observed in its window of a generation (core.EpochReport).
+message EpochReport {
+  uint64 window_us = 1;
+  uint64 executed_requests = 2;
+  uint64 proposals = 3;
+  uint64 vc_starts = 4;
+  uint64 latency_sum_us = 5;
+  uint64 latency_samples = 6;
+}
+
+message EpochDataMsg {
+  uint64 epoch_generation = 1;
+  int32 from = 2;
+  repeated double rtt_ms = 3;
+  EpochReport report = 4;
+}
+
+message EpochDataMsgSig {
+  EpochDataMsg epoch_data_msg = 1;
+  bytes signature = 2;
+}
+
+// Coordination plane (docs/action-switch-protocol.md, steps 2-3): one single-shot
+// PBFT instance per generation agrees on the report set R_g.
+
+// C-PROPOSE: the CP leader's report set for a generation. Signed by the leader
+// over the whole message; each report also carries its own sender's signature.
+// A proposal that opens a new CP view (the NEW-VIEW) carries the 2f+1
+// C-VIEW-CHANGEs that justify it; a normal proposal carries none.
+message CoordProposeMsg {
+  uint64 generation = 1;
+  uint64 view = 2;
+  int32 from = 3;
+  repeated EpochDataMsgSig reports = 4;
+  repeated CoordViewChangeSig view_changes = 5;
+}
+
+// C-PREPARE (phase 1) and C-COMMIT (phase 2) on the digest of a proposed set.
+// The phase is signed, so a prepare can't be replayed as a commit.
+message CoordVoteMsg {
+  uint64 generation = 1;
+  uint64 view = 2;
+  bytes digest = 3;
+  int32 from = 4;
+  uint32 phase = 5;
+}
+
+// The bytes the report-set digest H(R_g) is taken over; never sent.
+message CoordReportSet {
+  uint64 generation = 1;
+  repeated EpochDataMsgSig reports = 2;
+}
+
+message CoordVoteSig {
+  CoordVoteMsg vote = 1;
+  bytes signature = 2;
+}
+
+// A set this node prepared: the set and the 2f+1 C-PREPAREs on its digest at view.
+message CoordPreparedProof {
+  uint64 view = 1;
+  repeated EpochDataMsgSig reports = 2;
+  repeated CoordVoteSig prepares = 3;
+}
+
+// C-VIEW-CHANGE: the sender moves generation's CP instance to view (the target
+// view), carrying the highest set it prepared, if any.
+message CoordViewChangeMsg {
+  uint64 generation = 1;
+  uint64 view = 2;
+  int32 from = 3;
+  CoordPreparedProof prepared = 4;
+}
+
+message CoordViewChangeSig {
+  CoordViewChangeMsg view_change = 1;
+  bytes signature = 2;
+}
+
+// C-CERT: a committed set and its certificate Q_g (2f+1 C-COMMITs on its digest),
+// sent by a node that committed to one still trying to.
+message CoordCertMsg {
+  uint64 generation = 1;
+  int32 from = 2;
+  repeated EpochDataMsgSig reports = 3;
+  uint64 view = 4;
+  bytes digest = 5;
+  repeated CoordVoteSig commits = 6;
+}
+
+message Envelope {
+  string msg_type = 1;
+  int32 from = 2;
+  bytes signature = 3;
+
+  oneof body {
+    RequestMessage request = 10;
+    PreprepareMsg preprepare = 11;
+    PrepareMsg prepare = 12;
+    CommitMsg commit = 13;
+    ReplyMessage reply = 14;
+    CloseMessage close = 15;
+    ViewChangeMsg view_change = 16;
+    NewViewMsg new_view = 18;
+    CheckpointMsg checkpoint = 19;
+    CommitTps commit_tps = 20;
+    LeaderIdUpdate leader_id_update = 21;
+    VCRunningStatus vc_running_status = 22;
+    RequestVoteMsg request_vote = 23;
+    GrantVoteMsg grant_vote = 24;
+    EventMsg event = 25;
+    EpochDataMsg epoch_data = 26;
+    ViewChangeFetchMsg view_change_fetch = 28;
+    CheckpointFetchMsg checkpoint_fetch = 29;
+    CheckpointStateMsg checkpoint_state = 30;
+    CoordProposeMsg coord_propose = 31;
+    CoordVoteMsg coord_vote = 32;
+    CoordViewChangeMsg coord_view_change = 33;
+    CoordCertMsg coord_cert = 34;
+    VoteCert prepare_cert = 35;
+    VoteCert commit_cert = 36;
+  }
+  reserved 27; // EpochAggregateMsg, replaced by the coordination plane
+}
+
+message Ack {
+  bool ok = 1;
+  string error = 2;
+}
+
+message ProbeReq {
+  int32 from = 1;
+}
+
+message ProbeResp {
+  int32 from = 1;
+}
+
+service PBFTTransport {
+  rpc Deliver(Envelope) returns (Ack);
+  rpc ClientNodeChannel(stream Envelope) returns (stream Envelope);
+  // Probe is answered by the hub without touching the event loop; the caller
+  // times the call to measure RTT.
+  rpc Probe(ProbeReq) returns (ProbeResp);
+}

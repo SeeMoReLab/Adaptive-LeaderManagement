@@ -1,0 +1,26 @@
+Scatter data
+run       x: executed (x 10^8)  y: Healthy mean latency (ms)
+Taj                      2.138                          9.86
+PTO-RR                   1.356                         53.44
+PTO-AW                   1.335                          6.15
+PER-RR                   2.103                         19.30
+PER-EL                   2.199                         20.10
+THR-RR                   1.323                         20.24
+THR-EL                   1.308                         20.13
+
+PTO-AW latency (ms)
+site  block     mean    p10    p50    p90    p95    p99
+near  first      6.1    4.8    5.4    6.6    7.0   52.4
+near  second     6.2    4.8    5.4    6.6    7.0   32.8
+far   first     53.5   52.8   53.3   54.4   54.7   55.3
+far   second    53.6   52.8   53.3   54.4   54.7   55.5
+
+Taj share at or above 50 ms (%)
+near  first    13.00
+near  second    5.06
+far   first   100.00
+far   second  100.00
+
+PER-RR near-site share at or above 50 ms (%), against 2/7 = 28.6 (far leaders)
+near  first    28.57
+near  second   28.57

@@ -1,0 +1,32 @@
+Run                    Executed
+Taj                    3.51 x 10^8
+PER-EL (best static)   2.89 x 10^8
+THR-EL                 2.69 x 10^8
+THR-RR                 2.52 x 10^8
+PER-RR                 2.51 x 10^8
+PTO-RR (worst static)  0.90 x 10^8
+
+Block      Taj tx/s Best fixed    tx/s  Taj/best
+1 PD           7058     THR-EL    7784     0.907
+2 ND           3140     PER-RR    3666     0.857
+3 NDC          3254     PER-EL    3465     0.939
+4 TA           5229     THR-EL    5587     0.936
+5 PD           7637     THR-RR    7748     0.986
+6 ND           3606     PER-RR    3666     0.984
+7 NDC          3388     PER-EL    3467     0.977
+8 TA           5331     THR-EL    5602     0.952
+9 H            8107     PTO-RR    8136     0.997
+Taj/best, first visit, faulty: 85.7-93.9%
+Taj/best, revisit: 95.2-98.6%
+Taj/best, healthy: 99.7%
+
+Block     Off-optimal  Generations
+1 PD       18/100      1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 14, 16, 23, 29, 35, 36, 38, 39
+2 ND       16/100      1, 2, 3, 4, 5, 8, 9, 10, 11, 16, 18, 20, 21, 23, 24, 32
+3 NDC      10/100      1, 2, 3, 6, 7, 8, 9, 10, 11, 42
+4 TA       11/100      1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 16
+5 PD        1/100      82
+6 ND        1/100      1
+7 NDC       3/100      1, 2, 3
+8 TA        7/100      1, 2, 3, 4, 5, 6, 7
+9 H         0/100      -
