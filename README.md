@@ -1,6 +1,6 @@
 # Taj
 
-**Paper artifact:** the release [`vldb2027-3183`](https://github.com/SeeMoReLab/Adaptive-LeaderManagement/releases/tag/vldb2027-3183)
+**Paper artifact:** the release [`taj-v1`](https://github.com/SeeMoReLab/Adaptive-LeaderManagement/releases/tag/taj-v1)
 holds the tagged code and our results (`taj-results.tar.gz`).
 
 ## 1. What Taj is
@@ -50,7 +50,7 @@ Every row can be checked in two ways:
 
 ## 3. Reproducing every figure from our data
 
-Our runs are attached to the release `vldb2027-3183` as `taj-results.tar.gz`. The archive
+Our runs are attached to the release `taj-v1` as `taj-results.tar.gz`. The archive
 holds the data only: a 625 MB download, 4.1 GB unpacked. The scripts that turn it into the paper's
 tables and figures are in this repository, in `figures/`. Any machine with Python 3 works: no
 cluster is needed.
@@ -58,7 +58,7 @@ cluster is needed.
 From the root of this repository, download the archive and check it:
 
 ```bash
-curl -L -o taj-results.tar.gz https://github.com/SeeMoReLab/Adaptive-LeaderManagement/releases/download/vldb2027-3183/taj-results.tar.gz
+curl -L -o taj-results.tar.gz https://github.com/SeeMoReLab/Adaptive-LeaderManagement/releases/download/taj-v1/taj-results.tar.gz
 echo "eba605da9d6d940b37b35eab54cbf50d1b50bb79e9aa5ad12ecb1399ca663ba2  taj-results.tar.gz" | sha256sum -c
 ```
 
@@ -166,7 +166,7 @@ No ssh agent forwarding is needed.
 On that machine:
 
 ```bash
-git clone --branch vldb2027-3183 https://github.com/SeeMoReLab/Adaptive-LeaderManagement.git taj && cd taj
+git clone --branch taj-v1 https://github.com/SeeMoReLab/Adaptive-LeaderManagement.git taj && cd taj
 scripts/cluster/cloudlab_bootstrap.py -o hosts.cluster.json
 scripts/cluster/setup.sh hosts.cluster.json
 python3 -m pip install --user -r figures/requirements.txt
@@ -212,7 +212,7 @@ The cluster needs:
 On the machine that will be client 1:
 
 ```bash
-git clone --branch vldb2027-3183 https://github.com/SeeMoReLab/Adaptive-LeaderManagement.git taj && cd taj
+git clone --branch taj-v1 https://github.com/SeeMoReLab/Adaptive-LeaderManagement.git taj && cd taj
 ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519   # if it has no key yet
 for h in <every other machine> <this machine>; do ssh-copy-id -i ~/.ssh/id_ed25519.pub "$h"; done
 scripts/cluster/make_hosts.py --nodes <ip>,<ip>,... --clients <this machine's ip> -o hosts.cluster.json
